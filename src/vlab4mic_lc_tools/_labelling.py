@@ -11,7 +11,7 @@ from labconstrictor_tools import ToolError
 # "Generic" labels any structure, "Mock" is a template (antibody, nanobody, tag...) that binds a sequence of the structure
 # (VLab4Mic picks a random one when none is given), and a structure ID is a probe made for that structure.
 # tests/test_lc_tools_declaration.py checks this table against the configuration files of the installed VLab4Mic.
-_MOCK_PROBES = ("Antibody", "Nanobody", "GFP", "GFP_w_nanobody", "SNAP-tag", "mMaple", "Linker")
+_MOCK_PROBES = ("Antibody", "Nanobody", "GFP", "GFP_w_nanobody", "SNAP-tag", "Halo-tag", "mMaple", "Linker")
 _PROBE_FOR_STRUCTURE = {
     "CCP_heavy_chain_Cterminal": "1XI5",
     "HIV_capsid_p24_direct": "3J3Y",

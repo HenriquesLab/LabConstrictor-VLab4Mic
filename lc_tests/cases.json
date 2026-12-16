@@ -299,7 +299,8 @@
       "structural_integrity": 0.5,
       "wobble_cone_degrees": 10,
       "degree_of_labelling": 2,
-      "random_seed": 1
+      "random_seed": 1,
+      "probe": "CCP_heavy_chain_Cterminal"
     },
     "expect": {
       "max_seconds": 180,
@@ -356,12 +357,37 @@
     "tool": "simulate_sample",
     "inputs": {
       "modality": "Widefield",
-      "pixel_size_nm": 105
+      "pixel_size_nm": 105,
+      "sample_size_xy_nm": 2100,
+      "random_seed": 1
     },
     "expect": {
-      "status": "FAILED",
-      "code": "pixel_size_not_multiple",
-      "message_contains": "multiple of the PSF sampling"
+      "max_seconds": 180,
+      "progress_events_min": 3,
+      "results": {
+        "simulated": {
+          "shape": [
+            20,
+            20
+          ]
+        },
+        "noiseless": {
+          "shape": [
+            20,
+            20
+          ]
+        },
+        "values": {
+          "modality": "Widefield",
+          "pixel_size_nm": {
+            "approx": 105,
+            "tol": 0.01
+          },
+          "image_size_px": "20 x 20",
+          "particles_requested": 1,
+          "particles_placed": 1
+        }
+      }
     }
   },
   {
@@ -390,12 +416,36 @@
     "tool": "simulate_sample",
     "inputs": {
       "modality": "Widefield",
-      "exposure_time_s": 10
+      "exposure_time_s": 10,
+      "random_seed": 1
     },
     "expect": {
-      "status": "FAILED",
-      "code": "exposure_too_long",
-      "message_contains": "needs about"
+      "max_seconds": 180,
+      "progress_events_min": 3,
+      "results": {
+        "simulated": {
+          "shape": [
+            10,
+            10
+          ]
+        },
+        "noiseless": {
+          "shape": [
+            10,
+            10
+          ]
+        },
+        "values": {
+          "modality": "Widefield",
+          "pixel_size_nm": {
+            "approx": 100,
+            "tol": 0.01
+          },
+          "image_size_px": "10 x 10",
+          "particles_requested": 1,
+          "particles_placed": 1
+        }
+      }
     }
   },
   {
@@ -668,6 +718,54 @@
       "status": "FAILED",
       "code": "structure_file_type",
       "message_contains": ".cif or .pdb"
+    }
+  },
+  {
+    "tool": "simulate_sample",
+    "inputs": {
+      "structural_integrity": 0.5
+    },
+    "expect": {
+      "status": "FAILED",
+      "code": "structural_integrity_not_possible",
+      "message_contains": "Structural integrity"
+    }
+  },
+  {
+    "tool": "simulate_sample",
+    "inputs": {
+      "probe": "Halo-tag",
+      "modality": "Widefield",
+      "random_seed": 1,
+      "fluorophore": "ATTO647N"
+    },
+    "expect": {
+      "max_seconds": 180,
+      "progress_events_min": 3,
+      "results": {
+        "simulated": {
+          "shape": [
+            10,
+            10
+          ]
+        },
+        "noiseless": {
+          "shape": [
+            10,
+            10
+          ]
+        },
+        "values": {
+          "modality": "Widefield",
+          "pixel_size_nm": {
+            "approx": 100,
+            "tol": 0.01
+          },
+          "image_size_px": "10 x 10",
+          "particles_requested": 1,
+          "particles_placed": 1
+        }
+      }
     }
   }
 ]
