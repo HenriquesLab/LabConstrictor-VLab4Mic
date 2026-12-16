@@ -1,12 +1,12 @@
 name: VLab4Mic
-version: 0.1.8
+version: 0.2.0
 environment_file: environment.yaml
 installer_type: all
 license_file: LICENSE
 welcome_image: app/logo/logo.png
 header_image: app/logo/logo.png
 icon_image: app/logo/vlab4mic_icon.png
-conclusion_text: Thank you! You have successfully installed VLab4Mic 0.1.8.
+conclusion_text: Thank you! You have successfully installed VLab4Mic 0.2.0.
 keep_pkgs: false
 register_python: false
 initialize_conda: false
@@ -24,10 +24,13 @@ extra_files:
 - app/python_scripts/launch_jupyter.py: VLab4Mic/launch_jupyter.py
 - construct.yaml: VLab4Mic/construct.yaml
 - labconstrictor-app.yaml: VLab4Mic/labconstrictor-app.yaml
+- notebooks/VLab4Mic_distinguishability/VLab4Mic_distinguishability.ipynb: VLab4Mic/notebooks/VLab4Mic_distinguishability/VLab4Mic_distinguishability.ipynb
 - notebooks/VLab4Mic_main/VLab4Mic_main.ipynb: VLab4Mic/notebooks/VLab4Mic_main/VLab4Mic_main.ipynb
 - notebooks/VLab4Mic_parameter_sweeps/VLab4Mic_parameter_sweeps.ipynb: VLab4Mic/notebooks/VLab4Mic_parameter_sweeps/VLab4Mic_parameter_sweeps.ipynb
 - notebooks/notebook_latest_versions.yaml: VLab4Mic/notebook_latest_versions.yaml
+- requirements.lock.txt: VLab4Mic/requirements.lock.txt
 - requirements.txt: VLab4Mic/requirements.txt
+- requirements_gpu.lock.txt: VLab4Mic/requirements_gpu.lock.txt
 - requirements_gpu.txt: VLab4Mic/requirements_gpu.txt
 - setup.py: VLab4Mic/setup.py
 - src/vlab4mic_lc_tools/__init__.py: VLab4Mic/src/vlab4mic_lc_tools/__init__.py
