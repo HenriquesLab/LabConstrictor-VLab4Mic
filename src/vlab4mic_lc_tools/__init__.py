@@ -37,8 +37,6 @@ from labconstrictor_tools import (
 
 from ._labelling import check_labelling, check_structure_source, parse_numbers
 
-MAX_SIMULATION_GB = 2.0  # memory a simulation may need
-
 
 def _angle_options(global_orientation, xy, xz, yz, rotations, random_orientations, random_rotations):
     """The orientation settings given as text (as in the notebook), as the lists VLab4Mic takes. Angle lists belong to the random
@@ -85,6 +83,7 @@ def simulate_sample(
             "GFP",
             "GFP_w_nanobody",
             "SNAP-tag",
+            "Halo-tag",
             "mMaple",
             "Linker",
             "NPC_Nup96_Cterminal_direct",
@@ -102,7 +101,7 @@ def simulate_sample(
         Group("Labelling"),
         Description("Amino-acid sequence of the structure that an antibody, nanobody or tag binds, e.g. ELAVGSL (Nup96 C-terminus of 7R5K); unset = VLab4Mic picks one"),
     ] = None,
-    fluorophore: Annotated[Literal["AF647", "AF488"], Group("Labelling")] = "AF647",
+    fluorophore: Annotated[Literal["AF647", "AF488", "ATTO647N"], Group("Labelling")] = "AF647",
     labelling_efficiency: Annotated[
         float, Min(0), Max(1), Widget("slider"), Group("Labelling"), Description("Fraction of the binding sites that carry a probe")
     ] = 1.0,
@@ -136,7 +135,7 @@ def simulate_sample(
         Widget("slider"),
         Group("Labelling"),
         Advanced(),
-        Description("Fraction of the complex that is intact; 1 = intact. Below 1 it uses the two cluster distances below"),
+        Description("Fraction of the complex that is intact; 1 = intact. Below 1 it uses the two cluster distances below, and needs a probe that binds separate sites (not NHS_ester, whose sites cover the whole structure)"),
     ] = 1.0,
     small_cluster_distance_angstrom: Annotated[
         float, Min(0), Unit("angstrom"), Label("Small cluster distance"), Group("Labelling"), Advanced(), Description("Distance that groups epitopes into multimers (with 'Structural integrity')")
@@ -188,11 +187,11 @@ def simulate_sample(
         Description("Imaging modality; it sets the resolution and the pixel size (Widefield 100 nm, Confocal 70 nm, AiryScan 40 nm, STED 15 nm, SMLM 2 nm)"),
     ] = "STED",
     exposure_time_s: Annotated[
-        float, Min(0), Max(10), Unit("s"), Label("Exposure time"), Group("Imaging"), Description("Exposure time of the acquisition. The memory needed grows with it: about 2.6 GB at 0.1 s for one clathrin particle")
+        float, Min(0), Max(10), Unit("s"), Label("Exposure time"), Group("Imaging"), Description("Exposure time of the acquisition")
     ] = 0.001,
     noise: Annotated[bool, Group("Imaging"), Description("Add detector noise to the simulated image")] = True,
     pixel_size_nm: Annotated[
-        Optional[int], Min(1), Max(1000), Unit("nm"), Label("Pixel size"), Group("Modality"), Advanced(), Description("Pixel size; unset = the modality's. It must be a multiple of the PSF sampling rate")
+        Optional[int], Min(1), Max(1000), Unit("nm"), Label("Pixel size"), Group("Modality"), Advanced(), Description("Pixel size; unset = the modality's")
     ] = None,
     psf_sigma_xy_nm: Annotated[
         Optional[float], Min(0), Max(1000), Unit("nm"), Label("PSF sigma in XY"), Group("Modality"), Advanced(), Description("Unset = the modality's")
@@ -280,6 +279,14 @@ def simulate_sample(
             "Could not get the structure %s (%s: %s). The first use of a structure downloads it from RCSB: check the internet connection and try again."
             % (structure, type(error).__name__, error),
         ) from error
+    except ValueError as error:
+        if not str(error).startswith("Structural integrity"):
+            raise
+        raise ToolError(
+            "structural_integrity_not_possible",
+            "'Structural integrity' below 1 removes groups of binding sites, and with the probe '%s' and these cluster distances no separate groups can be removed. "
+            "Choose a probe that binds fewer sites (for example an antibody), change the cluster distances, or set 'Structural integrity' to 1. (%s)" % (probe, error),
+        ) from error
     check_cancel()
     overrides = {
         key: value
@@ -300,23 +307,6 @@ def simulate_sample(
     experiment.set_modality_acq(modality, exp_time=float(exposure_time_s), noise=bool(noise), nframes=1)
     detector = experiment.imaging_modalities[modality]["detector"]
     pixel_nm = float(detector["pixelsize"]) * float(detector["scale"]) * 1e9
-    sampling_nm = float(experiment.imaging_modalities[modality]["psf_params"]["voxelsize"][0])
-    if sampling_nm > 0 and abs(pixel_nm / sampling_nm - round(pixel_nm / sampling_nm)) > 1e-6:
-        raise ToolError(
-            "pixel_size_not_multiple",
-            "The pixel size (%g nm) must be a multiple of the PSF sampling rate (%g nm): change one of them under 'Modality'."
-            % (pixel_nm, sampling_nm),
-        )
-    # VLab4Mic draws every photon of every emitter as a coordinate (3 floats): the memory grows with exposure x emitters x particles
-    # (about 1e5 photons per emitter and second; calibrated on 1XI5, 1 particle, 1 s = 26 GB). Refuse what cannot fit.
-    emitters = sum(len(v) for v in experiment.particle.emitters.values()) * int(number_of_particles)
-    needed_gb = emitters * 1e5 * float(exposure_time_s) * 24 / 1e9
-    if needed_gb > MAX_SIMULATION_GB:
-        raise ToolError(
-            "exposure_too_long",
-            "With %d emitters, an exposure of %g s needs about %.0f GB of memory in VLab4Mic. Use at most %.3g s (or fewer particles, or a lower labelling efficiency)."
-            % (emitters, exposure_time_s, needed_gb, exposure_time_s * MAX_SIMULATION_GB / needed_gb),
-        )
     progress(0.5, "simulating the %s image" % modality)
     images, noiseless = experiment.run_simulation()
     progress(0.95, "collecting the image")
@@ -325,6 +315,8 @@ def simulate_sample(
     clean = np.asarray(noiseless[modality][channel], dtype=np.float32)
     if simulated.ndim == 3:  # one frame is acquired; keep the declared YX output
         simulated, clean = simulated[0], clean[0]
+    if simulated.max() > np.iinfo(np.uint16).max:  # long exposures: the counts do not fit the 16-bit images that napari and Fiji open
+        simulated = simulated.astype(np.float32)
     placed = int(experiment.coordinate_field.get_molecule_param("nMolecules"))
     return (
         simulated,

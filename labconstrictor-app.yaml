@@ -15,6 +15,8 @@ distribution:
       url: https://colab.research.google.com/github/HenriquesLab/LabConstrictor-VLab4Mic/blob/main/notebooks/VLab4Mic_main/VLab4Mic_main.ipynb
     - label: Parameter sweeps
       url: https://colab.research.google.com/github/HenriquesLab/LabConstrictor-VLab4Mic/blob/main/notebooks/VLab4Mic_parameter_sweeps/VLab4Mic_parameter_sweeps.ipynb
+    - label: Structural distinguishability
+      url: https://colab.research.google.com/github/HenriquesLab/LabConstrictor-VLab4Mic/blob/main/notebooks/VLab4Mic_distinguishability/VLab4Mic_distinguishability.ipynb
 license: MIT
 icon: app/logo/vlab4mic_icon.png
 categories: [microscopy simulation, experiment design]
@@ -28,10 +30,11 @@ outputs:
   - "Simulated and noiseless fluorescence microscopy images, with their pixel size reported"
   - "Image comparison scores (SSIM and Pearson correlation) when using the comparison tool"
 limitations:
-  - The napari and Fiji tools return one frame; multi-frame runs, parameter sweeps and advanced probe design require notebooks
+  - The napari and Fiji tools return one frame; multi-frame runs, parameter sweeps, structural distinguishability and advanced probe design require notebooks
   - In the default 1000 nm field a widefield image at 100 nm per pixel has only 10 x 10 pixels; raise Sample size XY
 quickstart:
   - "Install and launch VLab4Mic, then open the Welcome dashboard in JupyterLab"
   - "Open VLab4Mic_main to select a molecular structure, fluorescent probe and imaging modality"
   - "Run the acquisition and inspect the simulated and noiseless images"
   - "Use VLab4Mic_parameter_sweeps when you need to compare multiple parameter combinations"
+  - "Use VLab4Mic_distinguishability to score whether an imaging method can tell two structures apart"

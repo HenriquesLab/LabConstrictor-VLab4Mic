@@ -4,7 +4,7 @@ name: Tests
 # The pin is read from app/bash_bat_scripts/post_install.sh (LC_TOOLS_PIN): there is no second copy of it here.
 # Documented override: the workflow_dispatch input `tools_spec` (same meaning as LC_TOOLS_SPEC in post_install.sh:
 # any pip requirement, e.g. a wheel or a git URL); it is logged, and empty means "use the pin".
-# One job on ubuntu with Python 3.12 (the Python of the installed app); the 29 lc_tests cases take about 5 minutes.
+# One job on ubuntu with Python 3.12 (the Python of the installed app); the 34 lc_tests cases take about 5 minutes.
 
 on:
   pull_request:
