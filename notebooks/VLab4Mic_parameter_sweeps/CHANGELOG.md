@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.2.0] - 2026-12-16
+
+### Changed
+- Version updated from 0.1.1 to 0.2.0
+
+**Commit Details:**
+- Hash: [`a0f34212`](https://github.com/HenriquesLab/LabConstrictor-VLab4Mic/commit/a0f3421297943b7b77be8838b479e519196880ad)
+- Author: Bruno Manuel Santos Saraiva
+- Date: 2026-12-16 15:01:29 +0000
+- Message: Merge pull request #13 from HenriquesLab/update-vlab4mic-1.1.1
+
+---
 ## [0.1.1] - 2026-06-04
 
 ### Changed
